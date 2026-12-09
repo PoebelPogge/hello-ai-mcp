@@ -1,0 +1,10 @@
+/dist
+/tmp
+/out-tsc
+/bazel-out
+/node_modules
+.npm
+.DS_Store
+.idea
+.vscode
+*.log
