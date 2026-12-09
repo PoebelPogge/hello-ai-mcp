@@ -1,59 +1,101 @@
 import { Component } from '@angular/core';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatChipsModule } from '@angular/material/chips';
 
 @Component({
   selector: 'app-root',
   standalone: true,
+  imports: [
+    MatToolbarModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatChipsModule
+  ],
   template: `
-    <main class="container">
-      <div class="card">
-        <h1>👋 Hello World</h1>
-        <p>Angular Frontend erfolgreich bereitgestellt via GitHub Actions &amp; GitHub Pages.</p>
-        <span class="badge">hello-ai-mcp</span>
-      </div>
+    <mat-toolbar color="primary">
+      <mat-icon>terminal</mat-icon>
+      <span style="margin-left: 8px;">Angular Material Starter</span>
+      <span class="spacer"></span>
+      <a mat-icon-button href="https://github.com/PoebelPogge/hello-ai-mcp" target="_blank" aria-label="GitHub Repository">
+        <mat-icon>code</mat-icon>
+      </a>
+    </mat-toolbar>
+
+    <main class="content">
+      <mat-card class="hello-card" appearance="outlined">
+        <mat-card-header>
+          <div mat-card-avatar class="avatar">
+            <mat-icon>waving_hand</mat-icon>
+          </div>
+          <mat-card-title>Hello World</mat-card-title>
+          <mat-card-subtitle>Angular 19 &amp; Angular Material</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <p>
+            Dieses Frontend nutzt standalone Komponenten, Angular Material und wird vollautomatisiert per GitHub Actions auf GitHub Pages bereitgestellt.
+          </p>
+          <mat-chip-set aria-label="Tags">
+            <mat-chip>Angular 19</mat-chip>
+            <mat-chip>Material Design</mat-chip>
+            <mat-chip>GitHub Pages</mat-chip>
+          </mat-chip-set>
+        </mat-card-content>
+
+        <mat-card-actions align="end">
+          <button mat-button color="primary" (click)="counter = counter + 1">
+            <mat-icon>thumb_up</mat-icon> Likes ({{ counter }})
+          </button>
+          <a mat-flat-button color="accent" href="https://material.angular.io" target="_blank">
+            Material Docs
+          </a>
+        </mat-card-actions>
+      </mat-card>
     </main>
   `,
   styles: [`
-    .container {
+    .spacer {
+      flex: 1 1 auto;
+    }
+    .content {
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      background: linear-gradient(135deg, #1e1e2f 0%, #121217 100%);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      margin: 0;
-      color: #fff;
+      min-height: calc(100vh - 64px);
+      padding: 1.5rem;
+      box-sizing: border-box;
+      background: #f5f5f7;
     }
-    .card {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 3rem 4rem;
-      border-radius: 1.5rem;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    .hello-card {
+      max-width: 520px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     }
-    h1 {
-      font-size: 2.75rem;
-      margin-bottom: 0.75rem;
-      background: linear-gradient(90deg, #dd0031, #c3002f);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .avatar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #3f51b5;
+      color: white;
+      border-radius: 50%;
     }
-    p {
-      font-size: 1.15rem;
-      color: #cbd5e1;
-      margin-bottom: 1.5rem;
+    mat-card-content p {
+      margin: 16px 0;
+      line-height: 1.6;
+      color: #444;
     }
-    .badge {
-      display: inline-block;
-      padding: 0.4rem 1rem;
-      font-size: 0.85rem;
-      background: rgba(221, 0, 49, 0.15);
-      color: #ff4d6d;
-      border: 1px solid rgba(221, 0, 49, 0.3);
-      border-radius: 9999px;
-      font-family: monospace;
+    mat-card-actions {
+      padding: 8px 16px 16px;
+      gap: 8px;
     }
   `]
 })
-export class AppComponent {}
+export class AppComponent {
+  counter = 0;
+}
