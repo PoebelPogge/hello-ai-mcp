@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, ElementRef, ViewChild, signal } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ElementRef, ViewChild, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatCardModule } from '@angular/material/card';
@@ -6,15 +6,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import gsap from 'gsap';
-
-interface Branch {
-  id: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  icon: string;
-  tag: string;
-}
+import { TreeApiService } from './services/tree-api.service';
+import { BranchData, BackendStatus } from './models/tree.model';
 
 @Component({
   selector: 'app-root',
@@ -32,6 +25,15 @@ interface Branch {
       <mat-toolbar class="header">
         <mat-icon class="logo-icon">park</mat-icon>
         <span class="logo-text">BigOldTree</span>
+
+        <!-- Backend Status Badge -->
+        <div class="backend-badge" [class.online]="backendStatus().online">
+          <span class="status-dot"></span>
+          <span class="status-text">
+            {{ backendStatus().online ? 'NestJS verbunden' : 'NestJS Offline (Demo)' }}
+          </span>
+        </div>
+
         <span class="spacer"></span>
         @if (selectedBranch()) {
           <button mat-button color="accent" (click)="clearSelection()">
@@ -199,8 +201,8 @@ interface Branch {
 
                 <div class="placeholder-box">
                   <mat-icon class="placeholder-icon">construction</mat-icon>
-                  <h4>Inhalt in Vorbereitung</h4>
-                  <p>Dieser Ast repräsentiert eine Unterseite des BigOldTree. Hier können künftig dynamische Module, Galerien oder Features verankert werden.</p>
+                  <h4>Inhalt via NestJS Backend</h4>
+                  <p>Bereit für dynamische Daten via <code>GET /api/branches/{{ branch.id }}</code>.</p>
                 </div>
               </mat-card-content>
 
@@ -248,6 +250,37 @@ interface Branch {
       background: linear-gradient(90deg, #74c69d, #d8f3dc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      margin-right: 1.5rem;
+    }
+
+    .backend-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #94a3b8;
+    }
+
+    .backend-badge .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .backend-badge.online {
+      background: rgba(45, 106, 79, 0.25);
+      border-color: rgba(82, 183, 136, 0.4);
+      color: #74c69d;
+    }
+
+    .backend-badge.online .status-dot {
+      background: #52b788;
+      box-shadow: 0 0 8px #52b788;
     }
 
     .spacer {
@@ -448,10 +481,14 @@ interface Branch {
     }
   `]
 })
-export class AppComponent implements AfterViewInit {
+export class AppComponent implements OnInit, AfterViewInit {
   @ViewChild('treeContainer') treeContainer!: ElementRef;
 
-  branches: Branch[] = [
+  private api = inject(TreeApiService);
+
+  backendStatus = signal<BackendStatus>({ online: false, message: 'Initialisiere...' });
+
+  branches: BranchData[] = [
     {
       id: 'branch-1',
       title: 'Ast 1: Wurzeln & Ursprung',
@@ -483,6 +520,20 @@ export class AppComponent implements AfterViewInit {
   selectedBranch() {
     const id = this.selectedBranchId();
     return this.branches.find(b => b.id === id) ?? null;
+  }
+
+  ngOnInit(): void {
+    // Health-Check gegen NestJS Backend ausführen
+    this.api.checkHealth().subscribe(status => {
+      this.backendStatus.set(status);
+    });
+
+    // Optional: Äste aus Backend laden, wenn verfügbar
+    this.api.getBranches().subscribe(remoteBranches => {
+      if (remoteBranches && remoteBranches.length > 0) {
+        this.branches = remoteBranches;
+      }
+    });
   }
 
   ngAfterViewInit(): void {
@@ -550,6 +601,6 @@ export class AppComponent implements AfterViewInit {
   }
 
   notifyAction(branchTitle: string): void {
-    alert(`Aktion für "${branchTitle}" aufgerufen! Hier wird die Unterseite weiter ausgebaut.`);
+    alert(`Aktion für "${branchTitle}" aufgerufen!`);
   }
 }
