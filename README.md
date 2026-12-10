@@ -1,2 +1,3 @@
 # hello-ai-mcp
-Angular Hello World
+
+Monorepo mit Angular Frontend und NestJS Backend.
