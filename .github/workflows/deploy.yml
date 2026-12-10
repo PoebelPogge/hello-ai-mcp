@@ -26,16 +26,18 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install dependencies
+      - name: Install frontend dependencies
+        working-directory: frontend
         run: npm install
 
       - name: Build Angular app
+        working-directory: frontend
         run: npx ng build --base-href /hello-ai-mcp/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/hello-ai-mcp/browser
+          path: frontend/dist/hello-ai-mcp/browser
 
   deploy:
     environment:
