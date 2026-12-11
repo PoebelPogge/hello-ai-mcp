@@ -1,19 +1,25 @@
 import { Strategy } from 'passport-local';
 import { PassportStrategy } from '@nestjs/passport';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { AuthService } from './auth.service';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class LocalStrategy extends PassportStrategy(Strategy) {
-  constructor(private authService: AuthService) {
+  constructor(private usersService: UsersService) {
     super({ usernameField: 'email', passwordField: 'password' });
   }
 
   async validate(email: string, password: string): Promise<any> {
-    const user = await this.authService.login(email, password);
+    const user = await this.usersService.findByEmail(email);
     if (!user) {
-      throw new UnauthorizedException();
+      throw new UnauthorizedException('Ungültige Anmeldeinformationen');
     }
-    return user;
+
+    const passwordValid = await this.usersService.validatePassword(password, user.password);
+    if (!passwordValid) {
+      throw new UnauthorizedException('Ungültige Anmeldeinformationen');
+    }
+
+    return { id: user.id, email: user.email, name: user.name };
   }
 }
