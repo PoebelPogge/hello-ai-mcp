@@ -37,6 +37,11 @@ export class AuthService {
     };
   }
 
+  generateToken(user: any): string {
+    const payload = { sub: user.id, email: user.email };
+    return this.jwtService.sign(payload);
+  }
+
   async validateUser(userId: string): Promise<UserResponse | null> {
     return this.usersService.findById(userId);
   }
