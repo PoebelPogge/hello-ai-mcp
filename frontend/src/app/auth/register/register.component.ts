@@ -62,7 +62,7 @@ import { AuthService } from '../../services/auth.service';
       padding: 1rem;
     }
     .full-width { width: 100%; }
-    .error { color: #ef5350; margin-bottom: 1rem; font-size: 0.875rem; }
+    .error { color: #ef5350; margin-bottom: 1rem; font-size: 0.875rem; word-break: break-word; }
   `]
 })
 export class RegisterComponent {
@@ -90,8 +90,19 @@ export class RegisterComponent {
     try {
       await firstValueFrom(this.authService.register(this.registerForm.value));
       this.router.navigate(['/login']);
-    } catch {
-      this.errorMessage = 'Registrierung fehlgeschlagen. E-Mail existiert möglicherweise bereits.';
+    } catch (err: any) {
+      console.error('Registrierung fehlgeschlagen:', err);
+      if (err?.status === 409) {
+        this.errorMessage = 'E-Mail existiert bereits.';
+      } else if (err?.error?.message) {
+        this.errorMessage = Array.isArray(err.error.message)
+          ? err.error.message.join(', ')
+          : err.error.message;
+      } else if (err?.status === 0) {
+        this.errorMessage = 'Backend nicht erreichbar (Verbindungsfehler).';
+      } else {
+        this.errorMessage = `Fehler (${err?.status || 'unbekannt'}): ${err?.message || 'Registrierung fehlgeschlagen'}`;
+      }
     } finally {
       this.isLoading = false;
     }
