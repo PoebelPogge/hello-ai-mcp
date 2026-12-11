@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -81,7 +82,7 @@ export class LoginComponent {
     this.errorMessage = '';
 
     try {
-      await this.authService.login(this.loginForm.value).toPromise();
+      await firstValueFrom(this.authService.login(this.loginForm.value));
       this.router.navigate(['/']);
     } catch {
       this.errorMessage = 'Anmeldung fehlgeschlagen. Bitte prüfe deine Zugangsdaten.';
