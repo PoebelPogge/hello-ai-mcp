@@ -12,6 +12,7 @@ export class AuthService {
   private apiUrl = `${environment.apiUrl ?? ''}/api/auth`;
   private currentUserSubject = new BehaviorSubject<User | null>(this.getStoredUser());
   currentUser$ = this.currentUserSubject.asObservable();
+  currentUser = this.currentUserSubject.asObservable() as unknown as User | null;
 
   constructor(private http: HttpClient) {}
 
