@@ -8,8 +8,25 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
+      - MONGODB_URI=mongodb://${MONGO_USER:-admin}:${MONGO_PASSWORD:-secretpassword}@mongo:27017/bigoldtree?authSource=admin
+    depends_on:
+      - mongo
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
+
+  mongo:
+    image: mongo:7
+    container_name: bigoldtree-mongo
+    restart: unless-stopped
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER:-admin}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD:-secretpassword}
+      - MONGO_INITDB_DATABASE=bigoldtree
+    volumes:
+      - mongo_data:/data/db
+    # Port nur lokal exponieren (nicht öffentlich nötig, da Backend im selben Docker-Netzwerk)
+    ports:
+      - "127.0.0.1:27017:27017"
 
   watchtower:
     image: containrrr/watchtower
@@ -19,3 +36,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ~/.docker/config.json:/config.json:ro
     command: --interval 300 --cleanup --label-enable
+
+volumes:
+  mongo_data:
