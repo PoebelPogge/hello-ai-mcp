@@ -9,10 +9,10 @@ const USER_KEY = 'auth_user';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private apiUrl = `${environment.apiUrl ?? ''}/api/auth`;
+  private baseUrl = environment.apiUrl ? environment.apiUrl.replace(/\/$/, '') : '';
+  private apiUrl = `${this.baseUrl}/auth`;
   private currentUserSubject = new BehaviorSubject<User | null>(this.getStoredUser());
   currentUser$ = this.currentUserSubject.asObservable();
-  currentUser = this.currentUserSubject.asObservable() as unknown as User | null;
 
   constructor(private http: HttpClient) {}
 
