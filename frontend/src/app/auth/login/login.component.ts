@@ -57,7 +57,7 @@ import { AuthService } from '../../services/auth.service';
       padding: 1rem;
     }
     .full-width { width: 100%; }
-    .error { color: #ef5350; margin-bottom: 1rem; font-size: 0.875rem; }
+    .error { color: #ef5350; margin-bottom: 1rem; font-size: 0.875rem; word-break: break-word; }
   `]
 })
 export class LoginComponent {
@@ -83,9 +83,20 @@ export class LoginComponent {
 
     try {
       await firstValueFrom(this.authService.login(this.loginForm.value));
-      this.router.navigate(['/']);
-    } catch {
-      this.errorMessage = 'Anmeldung fehlgeschlagen. Bitte prüfe deine Zugangsdaten.';
+      this.router.navigate(['/tree']);
+    } catch (err: any) {
+      console.error('Login fehlgeschlagen:', err);
+      if (err?.status === 401) {
+        this.errorMessage = 'Ungültige Zugangsdaten (E-Mail oder Passwort falsch).';
+      } else if (err?.error?.message) {
+        this.errorMessage = Array.isArray(err.error.message)
+          ? err.error.message.join(', ')
+          : err.error.message;
+      } else if (err?.status === 0) {
+        this.errorMessage = 'Backend nicht erreichbar (Verbindungsfehler).';
+      } else {
+        this.errorMessage = `Fehler (${err?.status || 'unbekannt'}): ${err?.message || 'Anmeldung fehlgeschlagen'}`;
+      }
     } finally {
       this.isLoading = false;
     }
