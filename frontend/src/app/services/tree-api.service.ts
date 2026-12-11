@@ -16,9 +16,14 @@ export class TreeApiService {
    * Health Check gegen das NestJS-Backend (GET /api/health)
    */
   checkHealth(): Observable<BackendStatus> {
-    return this.http.get<{ status: string; timestamp?: string }>(`${this.baseUrl}/health`).pipe(
+    return this.http.get<{ status: string; version?: string; timestamp?: string }>(`${this.baseUrl}/health`).pipe(
       timeout(3000),
-      map(res => ({ online: true, message: res.status, timestamp: res.timestamp })),
+      map(res => ({
+        online: true,
+        message: res.status,
+        version: res.version,
+        timestamp: res.timestamp
+      })),
       catchError(() => of({ online: false, message: 'Backend offline (Lokal/Demo-Modus)' }))
     );
   }

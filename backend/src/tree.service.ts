@@ -42,6 +42,7 @@ export class TreeService {
     return {
       status: 'ok',
       service: 'BigOldTree NestJS API',
+      version: process.env.BACKEND_VERSION || '0.1.1',
       timestamp: new Date().toISOString()
     };
   }

@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import gsap from 'gsap';
+import { environment } from '../environments/environment';
 import { TreeApiService } from './services/tree-api.service';
 import { BranchData, BackendStatus } from './models/tree.model';
 
@@ -218,6 +219,15 @@ import { BranchData, BackendStatus } from './models/tree.model';
           </section>
         }
       </main>
+
+      <!-- Dezent platzierte Versionsanzeige im Footer -->
+      <footer class="footer">
+        <span class="version-tag">Frontend v{{ frontendVersion }}</span>
+        <span class="version-sep">•</span>
+        <span class="version-tag">
+          Backend {{ backendStatus().online ? ('v' + (backendStatus().version || '0.1.1')) : '(offline)' }}
+        </span>
+      </footer>
     </div>
   `,
   styles: [`
@@ -469,6 +479,28 @@ import { BranchData, BackendStatus } from './models/tree.model';
       color: #94a3b8;
     }
 
+    /* Dezenter Footer */
+    .footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      padding: 0.6rem 1rem;
+      font-size: 0.75rem;
+      color: #64748b;
+      border-top: 1px solid rgba(82, 183, 136, 0.12);
+      background: rgba(10, 15, 13, 0.7);
+      backdrop-filter: blur(8px);
+    }
+
+    .version-tag {
+      letter-spacing: 0.3px;
+    }
+
+    .version-sep {
+      opacity: 0.4;
+    }
+
     @keyframes fadeIn {
       from {
         opacity: 0;
@@ -486,6 +518,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   private api = inject(TreeApiService);
 
+  frontendVersion = environment.version;
   backendStatus = signal<BackendStatus>({ online: false, message: 'Initialisiere...' });
 
   branches: BranchData[] = [

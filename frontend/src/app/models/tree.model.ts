@@ -12,5 +12,6 @@ export interface BranchData {
 export interface BackendStatus {
   online: boolean;
   message?: string;
+  version?: string;
   timestamp?: string;
 }
