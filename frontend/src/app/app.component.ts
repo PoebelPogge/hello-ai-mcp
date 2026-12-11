@@ -1,4 +1,5 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
@@ -109,7 +110,7 @@ export class AppComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  currentUser = this.authService.currentUser;
+  currentUser = toSignal(this.authService.currentUser$, { initialValue: null as User | null });
   version = '0.1.0';
 
   logout(): void {
