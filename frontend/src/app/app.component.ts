@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -6,7 +6,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from './services/auth.service';
+import { TreeApiService } from './services/tree-api.service';
 import { User } from './models/auth.model';
+import { BackendStatus } from './models/tree.model';
 import { environment } from '../environments/environment';
 
 @Component({
@@ -46,6 +48,10 @@ import { environment } from '../environments/environment';
 
       <footer class="footer">
         <span class="version-tag">Frontend v{{ version }}</span>
+        <span class="version-sep">•</span>
+        <span class="version-tag">
+          Backend {{ backendStatus().online ? ('v' + (backendStatus().version || '0.2.1')) : '(offline)' }}
+        </span>
       </footer>
     </div>
   `,
@@ -98,6 +104,8 @@ import { environment } from '../environments/environment';
     .footer {
       display: flex;
       justify-content: center;
+      align-items: center;
+      gap: 10px;
       padding: 0.6rem 1rem;
       font-size: 0.75rem;
       color: #64748b;
@@ -107,14 +115,23 @@ import { environment } from '../environments/environment';
     }
 
     .version-tag { letter-spacing: 0.3px; }
+    .version-sep { opacity: 0.4; }
   `]
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   private authService = inject(AuthService);
+  private treeApi = inject(TreeApiService);
   private router = inject(Router);
 
   currentUser = toSignal(this.authService.currentUser$, { initialValue: null as User | null });
+  backendStatus = signal<BackendStatus>({ online: false, message: 'Initialisiere...' });
   version = environment.version;
+
+  ngOnInit(): void {
+    this.treeApi.checkHealth().subscribe((status) => {
+      this.backendStatus.set(status);
+    });
+  }
 
   logout(): void {
     this.authService.logout();
