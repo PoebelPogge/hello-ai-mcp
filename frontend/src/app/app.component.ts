@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from './services/auth.service';
 import { User } from './models/auth.model';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -22,7 +23,7 @@ import { User } from './models/auth.model';
 
         @if (currentUser()) {
           <span class="user-info">Hallo, {{ currentUser()?.name }}</span>
-          <button mat-button color="primary" (click)="logout()">
+          <button mat-button color="accent" (click)="logout()">
             <mat-icon>logout</mat-icon> Abmelden
           </button>
         } @else {
@@ -89,7 +90,9 @@ import { User } from './models/auth.model';
 
     .main-content {
       flex: 1;
-      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
     }
 
     .footer {
@@ -111,7 +114,7 @@ export class AppComponent {
   private router = inject(Router);
 
   currentUser = toSignal(this.authService.currentUser$, { initialValue: null as User | null });
-  version = '0.1.0';
+  version = environment.version;
 
   logout(): void {
     this.authService.logout();
